@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101114"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.svg">
+<title>BARBER PRO</title>
+<style>
+:root{--bg:#101114;--panel:#1a1c21;--panel2:#22252b;--gold:#d7ad55;--muted:#a6a8ae;--white:#f6f4ef;--red:#d96a6a;--green:#67c49a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:85px}
+header{padding:22px 18px 15px;background:linear-gradient(135deg,#202127,#111216);border-bottom:1px solid #37312a;position:sticky;top:0;z-index:3}
+.brand{color:var(--gold);font-weight:900;letter-spacing:2px;font-size:22px}.sub{color:var(--muted);font-size:12px;margin-top:3px}
+main{padding:16px;max-width:720px;margin:auto}.view{display:none}.view.active{display:block}
+h2{font-size:19px;margin:8px 0 14px}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat,.card{background:var(--panel);border:1px solid #303238;border-radius:15px;padding:14px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:23px;color:var(--gold);margin-top:7px}.stat.profit strong{color:var(--green)}
+button,.btn{border:0;border-radius:11px;padding:12px 15px;background:var(--gold);color:#171717;font-weight:800;font-size:14px;cursor:pointer}.btn2{background:var(--panel2);color:var(--white);border:1px solid #393c43}.danger{background:#482629;color:#ffdada}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.field{margin:10px 0}.field label{display:block;color:var(--muted);font-size:13px;margin-bottom:6px}
+input,select,textarea{width:100%;background:#111318;color:var(--white);border:1px solid #3a3d44;border-radius:10px;padding:12px;font:inherit;outline:none}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.item{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid #33363d}.item:last-child{border:0}.muted{color:var(--muted);font-size:12px}.gold{color:var(--gold)}.empty{color:var(--muted);text-align:center;padding:25px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#17191e;border-top:1px solid #35383e;display:flex;justify-content:space-around;padding:8px 3px calc(8px + env(safe-area-inset-bottom));z-index:4}
+nav button{background:transparent;color:var(--muted);padding:7px 8px;font-size:11px;display:flex;flex-direction:column;gap:3px}nav button.active{color:var(--gold)}nav span{font-size:19px}
+dialog{background:#1a1c21;color:var(--white);border:1px solid #48413a;border-radius:16px;width:min(92%,480px)}dialog::backdrop{background:#000b}.total{font-size:27px;color:var(--gold);font-weight:900}
+@media(min-width:600px){.stats{grid-template-columns:repeat(4,1fr)}}
+</style></head>
+<body>
+<header><div class="brand">BARBER PRO</div><div class="sub">تسيير محل الحلاقة • كيخدم بلا إنترنت</div></header>
+<main>
+<section id="home" class="view active"><h2>لوحة التحكم</h2><div class="stats">
+<div class="stat"><small>مداخيل اليوم</small><strong id="todayIncome">0 د.م</strong></div>
+<div class="stat"><small>عدد الخدمات اليوم</small><strong id="todayCount">0</strong></div>
+<div class="stat"><small>عدد الزبناء</small><strong id="clientCount">0</strong></div>
+<div class="stat"><small>مداخيل الشهر</small><strong id="monthIncome">0 د.م</strong></div><div class="stat"><small>مصاريف الشهر</small><strong id="monthExpenses">0 د.م</strong></div><div class="stat profit"><small>الربح الصافي للشهر</small><strong id="monthProfit">0 د.م</strong></div></div>
+<div class="actions"><button onclick="openSale()">＋ تسجيل خدمة</button><button class="btn2" onclick="show('clients')">＋ زبون جديد</button></div>
+<div class="card"><h2>آخر الخدمات</h2><div id="recent"></div></div></section>
+<section id="clients" class="view"><h2>الزبناء</h2><button onclick="openClient()">＋ إضافة زبون</button><div class="field"><input id="clientSearch" placeholder="قلب على زبون..." oninput="renderClients()"></div><div class="card" id="clientList"></div></section>
+<section id="sales" class="view"><h2>الخدمات والمداخيل</h2><button onclick="openSale()">＋ تسجيل خدمة جديدة</button><div class="field"><div class="row"><input type="date" id="fromDate"><input type="date" id="toDate"></div></div><div class="card"><div id="salesList"></div></div></section>
+<section id="expenses" class="view"><h2>المصاريف</h2><button onclick="openExpense()">＋ إضافة مصروف</button><div class="card" style="margin-top:12px"><div id="expenseList"></div></div></section>
+<section id="settings" class="view"><h2>الإعدادات والنسخ الاحتياطي</h2><div class="card">
+<p class="muted">حفظ محلي تلقائي فهاد الهاتف باستعمال التخزين المحلي وقاعدة بيانات المتصفح. صدّر نسخة احتياطية بانتظام، خصوصاً قبل تبديل الهاتف أو مسح بيانات المتصفح.</p>
+<div class="actions"><button onclick="backup()">تصدير نسخة احتياطية</button><button class="btn2" onclick="document.getElementById('restoreFile').click()">استرجاع نسخة</button><input hidden id="restoreFile" type="file" accept="application/json" onchange="restore(event)"></div>
+<button class="danger" onclick="clearAll()">مسح جميع البيانات</button>
+</div><p class="muted">BARBER PRO • إصدار 1.1</p></section>
+</main>
+<nav>
+<button class="active" data-view="home" onclick="show('home')"><span>⌂</span>الرئيسية</button>
+<button data-view="clients" onclick="show('clients')"><span>♙</span>الزبناء</button>
+<button data-view="sales" onclick="show('sales')"><span>✂</span>الخدمات</button>
+<button data-view="expenses" onclick="show('expenses')"><span>▤</span>المصاريف</button>
+<button data-view="settings" onclick="show('settings')"><span>⚙</span>الإعدادات</button>
+</nav>
+<dialog id="dlg"><form method="dialog" id="dlgForm"><h2 id="dlgTitle"></h2><div id="dlgBody"></div><div class="actions"><button id="saveBtn" type="button">حفظ</button><button class="btn2" value="cancel">إلغاء</button></div></form></dialog>
+<script>
+const KEY='barber-pro-data-v1';let db=load();
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{clients:[],sales:[],expenses:[]}}catch(e){return {clients:[],sales:[],expenses:[]}}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(db));idbPut(db).catch(()=>{});render()}
+function idbOpen(){return new Promise((resolve,reject)=>{if(!('indexedDB' in window))return reject(Error('IndexedDB unavailable'));let q=indexedDB.open('barber-pro-db',1);q.onupgradeneeded=()=>q.result.createObjectStore('records');q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)})}
+async function idbPut(value){let d=await idbOpen();await new Promise((resolve,reject)=>{let tx=d.transaction('records','readwrite');tx.objectStore('records').put(value,'main');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
+async function idbGet(){let d=await idbOpen();return new Promise((resolve,reject)=>{let tx=d.transaction('records','readonly'),q=tx.objectStore('records').get('main');q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)})}
+async function recoverLocal(){try{let local=localStorage.getItem(KEY);if(!local){let saved=await idbGet();if(saved){db=saved;localStorage.setItem(KEY,JSON.stringify(db));render()}}else{idbPut(db).catch(()=>{})}}catch(e){console.warn('Local database unavailable',e)}}
+function money(n){return (Number(n)||0).toLocaleString('fr-MA')+' د.م'}
+function today(){return new Date().toISOString().slice(0,10)}
+function show(id){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===id));render()}
+function openDialog(title,html,fn){dlgTitle.textContent=title;dlgBody.innerHTML=html;saveBtn.onclick=()=>{if(fn())dlg.close()};dlg.showModal()}
+function openClient(){openDialog('إضافة زبون',`<div class="field"><label>الاسم</label><input id="fName" required></div><div class="field"><label>رقم الهاتف (اختياري)</label><input id="fPhone" type="tel"></div><div class="field"><label>ملاحظات</label><textarea id="fNote"></textarea></div>`,()=>{let n=fName.value.trim();if(!n){alert('دخل اسم الزبون');return false}db.clients.push({id:Date.now(),name:n,phone:fPhone.value,note:fNote.value});persist();return true})}
+function openSale(){let opts=db.clients.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');openDialog('تسجيل خدمة',`<div class="field"><label>الزبون</label><select id="sClient"><option value="">زبون بلا تسجيل</option>${opts}</select></div><div class="field"><label>نوع الخدمة</label><select id="sType"><option>حلاقة الشعر</option><option>اللحية</option><option>شعر ولحية</option><option>أخرى</option></select></div><div class="field"><label>الثمن (درهم)</label><input id="sPrice" type="number" min="0" step="0.5" value="30"></div><div class="field"><label>التاريخ</label><input id="sDate" type="date" value="${today()}"></div>`,()=>{let p=Number(sPrice.value);if(!Number.isFinite(p)||p<0){alert('الثمن غير صحيح');return false}db.sales.unshift({id:Date.now(),clientId:sClient.value,type:sType.value,price:p,date:sDate.value||today()});persist();return true})}
+function openExpense(){openDialog('إضافة مصروف',`<div class="field"><label>وصف المصروف</label><input id="eName" placeholder="مثلاً: مواد الحلاقة"></div><div class="field"><label>المبلغ (درهم)</label><input id="ePrice" type="number" min="0" step=".5"></div><div class="field"><label>التاريخ</label><input id="eDate" type="date" value="${today()}"></div>`,()=>{let n=eName.value.trim(),p=Number(ePrice.value);if(!n||p<=0){alert('عمر المعلومات بشكل صحيح');return false}db.expenses.unshift({id:Date.now(),name:n,price:p,date:eDate.value||today()});persist();return true})}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){let t=today(),m=t.slice(0,7),ts=db.sales.filter(x=>x.date===t),ms=db.sales.filter(x=>x.date?.startsWith(m)),me=db.expenses.filter(x=>x.date?.startsWith(m)),mi=ms.reduce((a,x)=>a+(Number(x.price)||0),0),ex=me.reduce((a,x)=>a+(Number(x.price)||0),0);todayIncome.textContent=money(ts.reduce((a,x)=>a+(Number(x.price)||0),0));todayCount.textContent=ts.length;clientCount.textContent=db.clients.length;monthIncome.textContent=money(mi);monthExpenses.textContent=money(ex);monthProfit.textContent=money(mi-ex);
+recent.innerHTML=db.sales.slice(0,5).map(s=>saleHTML(s)).join('')||'<div class="empty">مازال ما تسجلات حتى خدمة</div>';renderClients();renderSales();renderExpenses()}
+function saleHTML(s){let c=db.clients.find(x=>String(x.id)===String(s.clientId));return `<div class="item"><div><b>${esc(s.type)}</b><div class="muted">${esc(c?.name||'زبون غير مسجل')} • ${esc(s.date)}</div></div><b class="gold">${money(s.price)}</b></div>`}
+function renderClients(){let q=(clientSearch?.value||'').toLowerCase();clientList.innerHTML=db.clients.filter(c=>(c.name+' '+c.phone).toLowerCase().includes(q)).map(c=>`<div class="item"><div><b>${esc(c.name)}</b><div class="muted">${esc(c.phone||'بدون رقم')} ${c.note?'• '+esc(c.note):''}</div></div><div class="actions" style="margin:0"><button class="btn2" onclick="clientHistory(${c.id})">السجل</button><button class="danger" onclick="del('clients',${c.id})">حذف</button></div></div>`).join('')||'<div class="empty">ما كاين حتى زبون</div>'}
+function clientHistory(id){let c=db.clients.find(x=>String(x.id)===String(id));if(!c)return;let list=db.sales.filter(x=>String(x.clientId)===String(id));let total=list.reduce((a,x)=>a+(Number(x.price)||0),0);openDialog('سجل الزبون',`<div class="card"><h2>${esc(c.name)}</h2><p class="muted">${esc(c.phone||'بدون رقم')}</p><div class="row"><div><small class="muted">عدد الزيارات</small><div class="total">${list.length}</div></div><div><small class="muted">المجموع المؤدى</small><div class="total">${money(total)}</div></div></div></div><div class="card" style="margin-top:10px">${list.map(x=>`<div class="item"><div><b>${esc(x.type)}</b><div class="muted">${esc(x.date)}</div></div><b class="gold">${money(x.price)}</b></div>`).join('')||'<div class="empty">مازال ما عندوش خدمات مسجلة</div>'}</div>`,()=>true);saveBtn.style.display='none';dlg.addEventListener('close',()=>saveBtn.style.display='');}
+function renderSales(){let a=fromDate?.value,b=toDate?.value;let list=db.sales.filter(s=>(!a||s.date>=a)&&(!b||s.date<=b));salesList.innerHTML=list.map(s=>saleHTML(s)+`<div style="text-align:left"><button class="danger" onclick="del('sales',${s.id})">حذف الخدمة</button></div>`).join('')||'<div class="empty">ما كايناش خدمات فهاد الفترة</div>'}
+function renderExpenses(){expenseList.innerHTML=db.expenses.map(e=>`<div class="item"><div><b>${esc(e.name)}</b><div class="muted">${esc(e.date)}</div></div><b class="gold">${money(e.price)}</b><button class="danger" onclick="del('expenses',${e.id})">حذف</button></div>`).join('')||'<div class="empty">ما كايناش مصاريف مسجلة</div>'}
+function del(k,id){if(confirm('واش متأكد من الحذف؟')){db[k]=db[k].filter(x=>x.id!==id);persist()}}
+function backup(){let blob=new Blob([JSON.stringify({...db,backupVersion:2,createdAt:new Date().toISOString()},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='barber-pro-backup.json';a.click();URL.revokeObjectURL(a.href)}
+function restore(ev){let f=ev.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.clients)||!Array.isArray(x.sales)||!Array.isArray(x.expenses))throw 0;if(confirm('استبدال البيانات الحالية بالنسخة؟')){db=x;persist();alert('تم الاسترجاع')}}catch(e){alert('ملف النسخة غير صالح')}};r.readAsText(f)}
+function clearAll(){if(confirm('تحذير: غادي تتمسح جميع المعلومات. متأكد؟')){db={clients:[],sales:[],expenses:[]};persist()}}
+document.getElementById('fromDate').value='';document.getElementById('toDate').value='';
+render();recoverLocal();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
